@@ -1,30 +1,44 @@
-const { randomUUID } = require("crypto");
 
-const users = [];
+const mongoose = require("mongoose");
 
-const createUser = ({name , email  , password}) => {
-    const newuser = {
-        id: randomUUID(),
-        name,
-        email,
-        password,
-        role: "user",
-        isVerified: false,
-        createdAt: new Date()
-    };
+const userSchema = new mongoose.Schema(
+    {
+        name: {
+            type: String,
+            required: true,
+            trim: true
+        },
 
-    users.push(newuser)
+        email: {
+            type: String,
+            required: true,
+            unique: true,
+            lowercase: true,
+            trim: true
+        },
 
-    return newuser;
-}
+        password: {
+            type: String,
+            required: true,
+            select: false
+        },
 
-const findUserByEmail = (email) => {
-    return users.find(
-        (user) => user.email === email
-    ) || null;
-};
+        role: {
+            type: String,
+            enum: ["developer", "provider", "admin"],
+            default: "developer"
+        },
 
-module.exports = {
-    createUser,
-    findUserByEmail
-};
+        isVerified: {
+            type: Boolean,
+            default: false
+        }
+    },
+    {
+        timestamps: true
+    }
+);
+
+const User = mongoose.model("User", userSchema);
+
+module.exports = User;

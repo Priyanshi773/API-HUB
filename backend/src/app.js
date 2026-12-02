@@ -2,11 +2,21 @@
 const express = require("express");
 
 const authRoutes = require("./modules/auth/auth.routes");
+const cookieParser = require("cookie-parser");
 
 const app = express();
 
+app.use(express.json());
+app.use(cookieParser());
+
+// Your existing routes
+
 // Parse incoming JSON
 app.use(express.json());
+
+const userRoutes = require("./modules/users/user.routes");
+
+app.use("/api/users", userRoutes);
 
 // Health check
 app.get("/", (req, res) => {
